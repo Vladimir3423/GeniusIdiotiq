@@ -39,6 +39,16 @@ string ansPith = "answers.txt";
 List<string> questions = new List<string>() { "2 плюс 2 * 2?", "бревно нужно распилить на 10 частей, склбко нжно разрезов?", "На двух руках 10 пальцев, сколько пальцев на 5 руках?", "Укол делают каждые полчаса. Сколько нужно минут для трех уколов?", "5 свечей горело, 3 потухли, сколько свечей осталось?", "Сколько секунд в 3 минутах?", "33 + 77", "четверть часа это сколько минут?" };
 List<string> answers = new List<string>() { "6", "9", "25", "60", "2", "180", "110", "15" };
 
+if(!(File.Exists(questPith)))
+{
+    var fileCreateQuest = File.Create(questPith);
+}
+if (!(File.Exists(ansPith)))
+{
+    var fileCreateAns = File.Create(ansPith);
+}
+
+
 if (File.ReadAllLines(questPith).Length == 0)
 {
     for (int i = 0; i < questions.Count; i++)
@@ -92,7 +102,7 @@ static void Test(string name, string filePath, List<string> questions, List<stri
 
         string answer = Console.ReadLine();
 
-        Console.WriteLine(answer == answers[randomId]);
+        //Console.WriteLine(answer == answers[randomId]);
 
         if (!(int.TryParse(answer, out _)))
         {
@@ -106,6 +116,7 @@ static void Test(string name, string filePath, List<string> questions, List<stri
         if (answer == answers[randomId])
         {
             rightAnswercnt += 1;
+            Console.WriteLine(answer == answers[randomId]);
 
         }
         questions.RemoveAt(randomId);
@@ -122,7 +133,7 @@ static void Test(string name, string filePath, List<string> questions, List<stri
 
 
     result = GetResult(percentAnswers);
-
+    Console.WriteLine(percentAnswers);
 
     //Console.WriteLine(percentAnswers + " " + questionsListCnt + " " + rightAnswercnt);
     Console.WriteLine(name + ", вы " + result);
