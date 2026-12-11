@@ -26,7 +26,7 @@ if (File.Exists(filePath))
 }
 else
 {
-    var fileCreate = File.Create(filePath);
+    File.Create(filePath).Close();
     Console.WriteLine("Нет результатов");
 }
 
@@ -36,26 +36,31 @@ string name = Console.ReadLine();
 string questPith = "qest.txt";
 string ansPith = "answers.txt";
 
-List<string> questions = new List<string>() { "2 плюс 2 * 2?", "бревно нужно распилить на 10 частей, склбко нжно разрезов?", "На двух руках 10 пальцев, сколько пальцев на 5 руках?", "Укол делают каждые полчаса. Сколько нужно минут для трех уколов?", "5 свечей горело, 3 потухли, сколько свечей осталось?", "Сколько секунд в 3 минутах?", "33 + 77", "четверть часа это сколько минут?" };
+
+
+
+List<string> questions = new List<string>() { "2 плюс 2 * 2?", "бревно нужно распилить на 10 частей, склбко нжно разрезов?", "На двух руках 10 пальцев, сколько пальцев на 5 руках?", "Укол делают каждые полчаса. Сколько нужно минут для трех уколов?", "5 свечей горело, 3 потухли, сколько свечей осталось?", "Сколько секунд в 3 минутах?", "33 + 77", "четверть часа это сколько минут?" }; ;
 List<string> answers = new List<string>() { "6", "9", "25", "60", "2", "180", "110", "15" };
 
-if(!(File.Exists(questPith)))
-{
-    var fileCreateQuest = File.Create(questPith);
-}
-if (!(File.Exists(ansPith)))
-{
-    var fileCreateAns = File.Create(ansPith);
-}
 
 
-if (File.ReadAllLines(questPith).Length == 0)
+bool isExist = true;
+
+
+if (File.Exists(questPith) == false )
 {
-    for (int i = 0; i < questions.Count; i++)
-    {
-        File.AppendAllText(questPith, $"{questions[i]}{Environment.NewLine}");
-        File.AppendAllText(ansPith, $"{answers[i]}{Environment.NewLine}");
-    }
+
+    File.WriteAllLines(questPith, questions);
+    File.WriteAllLines(ansPith, answers);
+    isExist = false;
+}
+
+if ((isExist) && File.ReadAllLines(questPith).Length == 0)
+{
+
+    File.WriteAllLines(questPith, questions);
+    File.WriteAllLines(ansPith, answers);
+
 }
 
 string[] fileQuestions = File.ReadAllLines(questPith);
@@ -67,7 +72,11 @@ List<string> allAnswers = new List<string>(fileAnswers);
 
 
 
-Test(name, filePath, allQuestions, allAnswers);
+Test(name, filePath, questPith, ansPith);
+
+
+
+
 
 Console.WriteLine("Хотите добваить свой новый вопрос? y/n");
 string userAns = Console.ReadLine();
@@ -86,8 +95,14 @@ if (userAnsDelite == "y")
     DelQuest(questPith, ansPith);
 }
 
-static void Test(string name, string filePath, List<string> questions, List<string> answers)
+static void Test(string name, string filePath, string questsPith, string answersPith)
 {
+    List<string> questions = GetQuestions(questsPith);
+
+    List<string> answers = GetAnswers(answersPith);
+
+
+
     int rightAnswercnt = 0;
 
     int questionsListCnt = questions.Count;
@@ -113,10 +128,11 @@ static void Test(string name, string filePath, List<string> questions, List<stri
             }
         }
 
-        if (answer == answers[randomId])
+
+        if (int.Parse(answer) == int.Parse(answers[randomId]))
         {
             rightAnswercnt += 1;
-            Console.WriteLine(answer == answers[randomId]);
+            Console.WriteLine(int.Parse(answer) == int.Parse(answers[randomId]));
 
         }
         questions.RemoveAt(randomId);
@@ -124,7 +140,7 @@ static void Test(string name, string filePath, List<string> questions, List<stri
 
 
     }
-     
+
     string result = "";
 
 
@@ -135,7 +151,7 @@ static void Test(string name, string filePath, List<string> questions, List<stri
     result = GetResult(percentAnswers);
     Console.WriteLine(percentAnswers);
 
-    //Console.WriteLine(percentAnswers + " " + questionsListCnt + " " + rightAnswercnt);
+    
     Console.WriteLine(name + ", вы " + result);
 
     string playerData = $"{name}|{percentAnswers}|{result} {Environment.NewLine}";
@@ -148,7 +164,7 @@ static void Test(string name, string filePath, List<string> questions, List<stri
 
     if (ans == "да")
     {
-        Test(name, filePath, questions, answers);
+        Test(name, filePath, questsPith, answersPith);
     }
 
 
@@ -242,10 +258,26 @@ static void DelQuest(string questPith, string answersPith)
     PrintQestions(questPith);
 
     Console.WriteLine("Введите номер вопроса, который хотите удалить");
-    int numbDelite = int.Parse(Console.ReadLine()) - 1;
+
 
     string[] quests = File.ReadAllLines(questPith);
     string[] answers = File.ReadAllLines(answersPith);
+    string numb = (Console.ReadLine());
+
+    while (true)
+    {
+        if (int.TryParse(numb, out _))
+        {
+            if (int.Parse(numb) >= 1 && int.Parse(numb) <= quests.Length)
+            {
+                break;
+            }
+        }
+        Console.WriteLine("Неверный номер, введите правильный");
+        numb = (Console.ReadLine());
+    }
+
+    int numbDelite = int.Parse(numb) - 1;
 
     List<string> allQuest = new List<string>(quests);
     List<string> allAnswers = new List<string>(answers);
@@ -279,4 +311,25 @@ static void PrintQestions(string questionsPith)
         Console.WriteLine(i + ". " + s);
         i++;
     }
+}
+
+
+static List<string> GetAnswers(string answersPith)
+{
+
+    string[] fileAnswers = File.ReadAllLines(answersPith);
+
+    List<string> allAnswers = new List<string>(fileAnswers);
+    return allAnswers;
+
+}
+
+static List<string> GetQuestions(string questPith)
+{
+
+    string[] fileQuestions = File.ReadAllLines(questPith);
+
+    List<string> allQuests = new List<string>(fileQuestions);
+    return allQuests;
+
 }
